@@ -130,7 +130,7 @@ export function EquityChart({ data }: EquityChartProps) {
                 />
                 <Bar 
                   dataKey="pnl" 
-                  fill={(entry: any) => entry.pnl >= 0 ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)"}
+                  fill="hsl(142 71% 45%)"
                   radius={[2, 2, 0, 0]}
                 />
               </BarChart>

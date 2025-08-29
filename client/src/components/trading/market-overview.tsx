@@ -28,7 +28,7 @@ export function MarketOverview() {
       <CardContent className="p-6">
         <h3 className="text-lg font-semibold mb-4">Market Overview</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="market-data-grid">
-          {marketData?.map((market: any) => {
+          {Array.isArray(marketData) && marketData.map((market: any) => {
             const change = parseFloat(market.change24h);
             const isPositive = change >= 0;
             

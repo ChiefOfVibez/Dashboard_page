@@ -16,7 +16,7 @@ export default function Performance() {
     queryKey: ["/api/portfolios/portfolio-live/equity-history"]
   });
 
-  const livePortfolio = portfolios?.find((p: any) => !p.isPaper);
+  const livePortfolio = Array.isArray(portfolios) ? portfolios.find((p: any) => !p.isPaper) : undefined;
   const balance = parseFloat(livePortfolio?.balance || "0");
   const equity = parseFloat(livePortfolio?.equity || "0");
   const unrealizedPnl = parseFloat(livePortfolio?.unrealizedPnl || "0");
@@ -94,7 +94,7 @@ export default function Performance() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Chart */}
         <div className="lg:col-span-2">
-          <EquityChart data={equityHistory} />
+          <EquityChart data={Array.isArray(equityHistory) ? equityHistory : []} />
         </div>
         
         {/* Portfolio Allocation */}

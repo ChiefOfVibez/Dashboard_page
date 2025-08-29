@@ -132,7 +132,7 @@ export class MemStorage implements IStorage {
         leverage: 14,
         pnl: "-888.69",
         fees: "994.39",
-        riskReward: 1.37,
+        riskReward: "1.37",
         strategy: "Market",
         journalTags: [],
         notes: "",
@@ -154,7 +154,7 @@ export class MemStorage implements IStorage {
         leverage: 17,
         pnl: "-203.50",
         fees: "1017.30",
-        riskReward: 2.90,
+        riskReward: "2.90",
         strategy: "Limit",
         journalTags: ["scalp"],
         notes: "",
@@ -176,7 +176,7 @@ export class MemStorage implements IStorage {
         leverage: 39,
         pnl: "21.15",
         fees: "19.74",
-        riskReward: 4.81,
+        riskReward: "4.81",
         strategy: "Bounce",
         journalTags: ["fomo", "patience"],
         notes: "",
@@ -198,7 +198,7 @@ export class MemStorage implements IStorage {
         leverage: 4,
         pnl: "18.20",
         fees: "300.32",
-        riskReward: 2.92,
+        riskReward: "2.92",
         strategy: "Break and Retest",
         journalTags: ["revenge"],
         notes: "",
@@ -339,7 +339,11 @@ export class MemStorage implements IStorage {
       ...portfolio, 
       id, 
       createdAt: new Date(), 
-      updatedAt: new Date() 
+      updatedAt: new Date(),
+      isPaper: portfolio.isPaper ?? false,
+      balance: portfolio.balance ?? "0",
+      equity: portfolio.equity ?? "0",
+      unrealizedPnl: portfolio.unrealizedPnl ?? "0"
     };
     this.portfolios.set(id, newPortfolio);
     return newPortfolio;
@@ -369,7 +373,14 @@ export class MemStorage implements IStorage {
       ...trade, 
       id, 
       createdAt: new Date(), 
-      updatedAt: new Date() 
+      updatedAt: new Date(),
+      exitPrice: trade.exitPrice ?? null,
+      pnl: trade.pnl ?? "0",
+      riskReward: trade.riskReward ?? null,
+      strategy: trade.strategy ?? null,
+      journalTags: trade.journalTags ?? [],
+      notes: trade.notes ?? null,
+      leverage: trade.leverage ?? 1
     };
     this.trades.set(id, newTrade);
     return newTrade;

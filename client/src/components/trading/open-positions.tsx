@@ -12,10 +12,10 @@ export function OpenPositions() {
     queryKey: ["/api/market-data"]
   });
 
-  const openTrades = trades?.filter((trade: any) => trade.status === "OPEN") || [];
+  const openTrades = Array.isArray(trades) ? trades.filter((trade: any) => trade.status === "OPEN") : [];
 
   const calculateUnrealizedPnl = (trade: any) => {
-    const market = marketData?.find((m: any) => m.symbol === trade.symbol.replace("-SWAP", ""));
+    const market = Array.isArray(marketData) ? marketData.find((m: any) => m.symbol === trade.symbol.replace("-SWAP", "")) : undefined;
     if (!market) return { pnl: 0, roe: 0 };
     
     const currentPrice = parseFloat(market.price);
@@ -71,7 +71,7 @@ export function OpenPositions() {
             <tbody className="font-mono text-sm">
               {openTrades.map((trade: any) => {
                 const { pnl, roe } = calculateUnrealizedPnl(trade);
-                const market = marketData?.find((m: any) => m.symbol === trade.symbol.replace("-SWAP", ""));
+                const market = Array.isArray(marketData) ? marketData.find((m: any) => m.symbol === trade.symbol.replace("-SWAP", "")) : undefined;
                 
                 return (
                   <tr key={trade.id} className="border-b border-border/50" data-testid={`position-row-${trade.id}`}>

@@ -14,11 +14,11 @@ export function TradeHistoryTable() {
     queryKey: ["/api/portfolios/portfolio-live/trades"]
   });
 
-  const filteredTrades = trades?.filter((trade: any) => {
+  const filteredTrades = Array.isArray(trades) ? trades.filter((trade: any) => {
     if (strategyFilter !== "all" && trade.strategy !== strategyFilter) return false;
     if (pairFilter !== "all" && !trade.symbol.includes(pairFilter)) return false;
     return trade.status === "CLOSED";
-  }) || [];
+  }) : [];
 
   const handleExport = () => {
     // TODO: Implement CSV export
