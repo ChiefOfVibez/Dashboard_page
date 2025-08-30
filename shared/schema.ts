@@ -39,6 +39,7 @@ export const trades = pgTable("trades", {
   strategy: text("strategy"), // "Market", "Scalp", "Bounce", "Break and Retest"
   journalTags: text("journal_tags").array(),
   notes: text("notes"),
+  initialMargin: decimal("initial_margin", { precision: 20, scale: 8 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

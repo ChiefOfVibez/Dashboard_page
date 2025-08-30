@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ChartLine } from "lucide-react";
+import { ChartLine, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { AddFundsModal } from "@/components/modals/add-funds-modal";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function Header() {
   const [location] = useLocation();
   const [isLiveMode, setIsLiveMode] = useState(true);
   const [showAddFunds, setShowAddFunds] = useState(false);
+  const [paperBalance, setPaperBalance] = useState(50000);
   
   const isPerformancePage = location === "/" || location === "/performance";
   const isTradingPage = location === "/trading";
@@ -64,20 +66,55 @@ export default function Header() {
               </div>
               
               {!isLiveMode && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAddFunds(true)}
-                  data-testid="button-add-funds"
-                >
-                  Add Funds
-                </Button>
+                <div className="flex items-center space-x-2">
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="button-reset-paper"
+                      >
+                        <RotateCcw size={14} className="mr-2" />
+                        Reset
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Reset Paper Trading Account</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will reset your paper trading balance to $1,000 and clear all trading history. This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => {
+                            setPaperBalance(1000);
+                            // TODO: Clear trading history
+                          }}
+                          data-testid="button-confirm-reset"
+                        >
+                          Reset Account
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddFunds(true)}
+                    data-testid="button-add-funds"
+                  >
+                    Add Funds
+                  </Button>
+                </div>
               )}
               
               <div className="flex items-center space-x-2 text-sm" data-testid="balance-display">
                 <span className="text-muted-foreground">Balance:</span>
                 <span className="font-mono font-semibold" data-testid="text-balance">
-                  {isLiveMode ? "$24,892.45" : "$50,000.00"}
+                  {isLiveMode ? "$24,892.45" : `$${paperBalance.toLocaleString()}.00`}
                 </span>
               </div>
             </div>

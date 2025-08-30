@@ -1,26 +1,31 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon } from "lucide-react";
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { format } from "date-fns";
 
 interface EquityChartProps {
   data: any[];
 }
 
 const timeframeButtons = [
-  { label: "1H", value: "1h" },
-  { label: "4H", value: "4h" },
-  { label: "1D", value: "1d" },
   { label: "1W", value: "1w" },
   { label: "1M", value: "1m" },
   { label: "3M", value: "3m" },
+  { label: "6M", value: "6m" },
   { label: "1Y", value: "1y" },
-  { label: "All", value: "all" }
+  { label: "All", value: "all" },
+  { label: "Custom", value: "custom" }
 ];
 
 export function EquityChart({ data }: EquityChartProps) {
   const [chartType, setChartType] = useState<"equity" | "pnl">("equity");
   const [timeframe, setTimeframe] = useState("1w");
+  const [dateRange, setDateRange] = useState<{from: Date | undefined, to: Date | undefined}>({from: undefined, to: undefined});
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Process data for charts
   const chartData = data?.map((item: any, index: number) => ({
@@ -59,16 +64,46 @@ export function EquityChart({ data }: EquityChartProps) {
           {/* Timeframe Selection */}
           <div className="flex space-x-1" data-testid="timeframe-buttons">
             {timeframeButtons.map((tf) => (
-              <Button
-                key={tf.value}
-                variant={timeframe === tf.value ? "default" : "ghost"}
-                size="sm"
-                className="text-xs"
-                onClick={() => setTimeframe(tf.value)}
-                data-testid={`button-timeframe-${tf.value}`}
-              >
-                {tf.label}
-              </Button>
+              tf.value === "custom" ? (
+                <Popover key={tf.value} open={showDatePicker} onOpenChange={setShowDatePicker}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={timeframe === "custom" ? "default" : "ghost"}
+                      size="sm"
+                      className="text-xs"
+                      data-testid="button-timeframe-custom"
+                    >
+                      <CalendarIcon className="mr-1" size={12} />
+                      Custom
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="end">
+                    <Calendar
+                      mode="range"
+                      selected={dateRange}
+                      onSelect={(range) => {
+                        setDateRange(range || {from: undefined, to: undefined});
+                        if (range?.from && range?.to) {
+                          setTimeframe("custom");
+                          setShowDatePicker(false);
+                        }
+                      }}
+                      numberOfMonths={2}
+                    />
+                  </PopoverContent>
+                </Popover>
+              ) : (
+                <Button
+                  key={tf.value}
+                  variant={timeframe === tf.value ? "default" : "ghost"}
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => setTimeframe(tf.value)}
+                  data-testid={`button-timeframe-${tf.value}`}
+                >
+                  {tf.label}
+                </Button>
+              )
             ))}
           </div>
         </div>
@@ -130,9 +165,12 @@ export function EquityChart({ data }: EquityChartProps) {
                 />
                 <Bar 
                   dataKey="pnl" 
-                  fill="hsl(142 71% 45%)"
                   radius={[2, 2, 0, 0]}
-                />
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.pnl >= 0 ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)"} />
+                  ))}
+                </Bar>
               </BarChart>
             )}
           </ResponsiveContainer>

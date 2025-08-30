@@ -118,6 +118,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reset paper portfolio
+  app.post("/api/portfolios/reset-paper", async (req, res) => {
+    try {
+      const portfolio = await storage.resetPaperPortfolio(DEFAULT_USER_ID);
+      res.json(portfolio);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reset paper portfolio" });
+    }
+  });
+
+  // Toggle mock data
+  app.post("/api/settings/mock-data", async (req, res) => {
+    try {
+      const { enabled } = req.body;
+      storage.setMockDataEnabled(enabled);
+      res.json({ success: true, mockDataEnabled: enabled });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to toggle mock data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

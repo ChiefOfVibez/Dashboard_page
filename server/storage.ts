@@ -45,6 +45,7 @@ export class MemStorage implements IStorage {
   private trades: Map<string, Trade>;
   private equityHistory: Map<string, EquityHistory>;
   private marketData: Map<string, MarketData>;
+  private mockDataEnabled: boolean = true;
 
   constructor() {
     this.users = new Map();
@@ -53,6 +54,16 @@ export class MemStorage implements IStorage {
     this.equityHistory = new Map();
     this.marketData = new Map();
     this.seedData();
+  }
+
+  setMockDataEnabled(enabled: boolean) {
+    this.mockDataEnabled = enabled;
+    if (enabled) {
+      this.seedData();
+    } else {
+      this.trades.clear();
+      this.equityHistory.clear();
+    }
   }
 
   private seedData() {
@@ -80,8 +91,8 @@ export class MemStorage implements IStorage {
       id: "portfolio-paper",
       userId: defaultUser.id,
       isPaper: true,
-      balance: "50000.00",
-      equity: "50000.00",
+      balance: "1000.00",
+      equity: "1000.00",
       unrealizedPnl: "0",
       createdAt: new Date("2024-01-01"),
       updatedAt: new Date()
@@ -95,7 +106,11 @@ export class MemStorage implements IStorage {
       { symbol: "BTC-USDT", price: "43247.82", change24h: "2.34", volume24h: "1250000000" },
       { symbol: "ETH-USDT", price: "2387.45", change24h: "1.89", volume24h: "890000000" },
       { symbol: "SOL-USDT", price: "104.23", change24h: "-0.67", volume24h: "340000000" },
-      { symbol: "DOGE-USDT", price: "0.08247", change24h: "5.42", volume24h: "180000000" }
+      { symbol: "DOGE-USDT", price: "0.08247", change24h: "5.42", volume24h: "180000000" },
+      { symbol: "ADA-USDT", price: "0.4521", change24h: "-1.23", volume24h: "280000000" },
+      { symbol: "MATIC-USDT", price: "0.8934", change24h: "3.45", volume24h: "190000000" },
+      { symbol: "LINK-USDT", price: "15.67", change24h: "0.87", volume24h: "150000000" },
+      { symbol: "DOT-USDT", price: "6.234", change24h: "-2.11", volume24h: "120000000" }
     ];
 
     marketPairs.forEach(data => {
@@ -110,173 +125,88 @@ export class MemStorage implements IStorage {
       this.marketData.set(market.id, market);
     });
 
-    // Seed some sample trades for the live portfolio
+    // Generate comprehensive trade data
     this.seedTrades();
     this.seedEquityHistory();
   }
 
   private seedTrades() {
-    const sampleTrades: Trade[] = [
-      {
-        id: "trade-1",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "BTC-USDT-SWAP",
-        side: "LONG",
-        type: "MARKET",
-        status: "CLOSED",
-        orderValue: "13921.39",
-        entryPrice: "42847.32",
-        exitPrice: "43247.82",
-        quantity: "0.324",
-        leverage: 14,
-        pnl: "-888.69",
-        fees: "994.39",
-        riskReward: "1.37",
-        strategy: "Market",
-        journalTags: [],
-        notes: "",
-        createdAt: new Date("2024-07-15"),
-        updatedAt: new Date("2024-07-15")
-      },
-      {
-        id: "trade-2",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "ETH-USDT-SWAP",
-        side: "SHORT",
-        type: "LIMIT",
-        status: "CLOSED",
-        orderValue: "17294.04",
-        entryPrice: "2421.67",
-        exitPrice: "2387.45",
-        quantity: "7.24",
-        leverage: 17,
-        pnl: "-203.50",
-        fees: "1017.30",
-        riskReward: "2.90",
-        strategy: "Limit",
-        journalTags: ["scalp"],
-        notes: "",
-        createdAt: new Date("2024-07-14"),
-        updatedAt: new Date("2024-07-14")
-      },
-      {
-        id: "trade-3",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "SOL-USDC-SWAP",
-        side: "LONG",
-        type: "MARKET",
-        status: "CLOSED",
-        orderValue: "770.08",
-        entryPrice: "107.89",
-        exitPrice: "104.23",
-        quantity: "7.14",
-        leverage: 39,
-        pnl: "21.15",
-        fees: "19.74",
-        riskReward: "4.81",
-        strategy: "Bounce",
-        journalTags: ["fomo", "patience"],
-        notes: "",
-        createdAt: new Date("2024-07-13"),
-        updatedAt: new Date("2024-07-13")
-      },
-      {
-        id: "trade-4",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "DOGE-USDT-SWAP",
-        side: "SHORT",
-        type: "LIMIT",
-        status: "CLOSED",
-        orderValue: "1201.29",
-        entryPrice: "0.09247",
-        exitPrice: "0.08247",
-        quantity: "12989",
-        leverage: 4,
-        pnl: "18.20",
-        fees: "300.32",
-        riskReward: "2.92",
-        strategy: "Break and Retest",
-        journalTags: ["revenge"],
-        notes: "",
-        createdAt: new Date("2024-07-12"),
-        updatedAt: new Date("2024-07-12")
-      },
-      // Open positions
-      {
-        id: "trade-open-1",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "BTC-USDT",
-        side: "LONG",
-        type: "MARKET",
-        status: "OPEN",
-        orderValue: "1003.47",
-        entryPrice: "42847.32",
-        exitPrice: null,
-        quantity: "0.0234",
-        leverage: 1,
-        pnl: "0",
-        fees: "5.02",
-        riskReward: null,
-        strategy: "Market",
-        journalTags: [],
-        notes: "",
-        createdAt: new Date("2024-07-16"),
-        updatedAt: new Date("2024-07-16")
-      },
-      {
-        id: "trade-open-2",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "ETH-USDT",
-        side: "SHORT",
-        type: "LIMIT",
-        status: "OPEN",
-        orderValue: "2039.27",
-        entryPrice: "2421.67",
-        exitPrice: null,
-        quantity: "0.842",
-        leverage: 1,
-        pnl: "0",
-        fees: "10.20",
-        riskReward: null,
-        strategy: "Limit",
-        journalTags: ["scalp"],
-        notes: "",
-        createdAt: new Date("2024-07-16"),
-        updatedAt: new Date("2024-07-16")
-      },
-      {
-        id: "trade-open-3",
-        userId: "user-1",
-        portfolioId: "portfolio-live",
-        symbol: "SOL-USDT",
-        side: "LONG",
-        type: "MARKET",
-        status: "OPEN",
-        orderValue: "1042.95",
-        entryPrice: "107.89",
-        exitPrice: null,
-        quantity: "9.67",
-        leverage: 1,
-        pnl: "0",
-        fees: "5.21",
-        riskReward: null,
-        strategy: "Bounce",
-        journalTags: ["patience"],
-        notes: "",
-        createdAt: new Date("2024-07-16"),
-        updatedAt: new Date("2024-07-16")
-      }
-    ];
+    if (!this.mockDataEnabled) return;
 
-    sampleTrades.forEach(trade => {
+    const strategies = ["market", "cross", "bounce", "break& retest", "pong"];
+    const symbols = ["BTC-USDT-SWAP", "ETH-USDT-SWAP", "SOL-USDC-SWAP", "DOGE-USDT-SWAP", "ADA-USDT-SWAP", "MATIC-USDT-SWAP", "LINK-USDT-SWAP", "DOT-USDT-SWAP"];
+    const journalTagsPool = ["scalp", "fomo", "patience", "revenge", "discipline", "overtrading", "perfect-entry", "news-event", "technical-analysis", "support-resistance", "breakout", "pullback", "dip-buy", "momentum", "mean-reversion"];
+    const sides = ["LONG", "SHORT"];
+    const types = ["MARKET", "LIMIT", "STOP"];
+    
+    // Generate 100 trades
+    for (let i = 0; i < 100; i++) {
+      const isOpen = i < 3; // First 3 trades are open positions
+      const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+      const side = sides[Math.floor(Math.random() * sides.length)];
+      const strategy = strategies[Math.floor(Math.random() * strategies.length)];
+      const leverage = [1, 5, 10, 20, 50][Math.floor(Math.random() * 5)];
+      
+      // Generate random journal tags (0-4 tags per trade)
+      const numTags = Math.floor(Math.random() * 5);
+      const tradeTags = [];
+      for (let j = 0; j < numTags; j++) {
+        const tag = journalTagsPool[Math.floor(Math.random() * journalTagsPool.length)];
+        if (!tradeTags.includes(tag)) {
+          tradeTags.push(tag);
+        }
+      }
+      
+      const orderValue = (Math.random() * 50000 + 1000).toFixed(2);
+      const entryPrice = (Math.random() * 50000 + 100).toFixed(2);
+      const quantity = (parseFloat(orderValue) / parseFloat(entryPrice)).toFixed(4);
+      
+      let exitPrice = null;
+      let pnl = "0";
+      let riskReward = null;
+      
+      if (!isOpen) {
+        // Closed position - calculate realistic P&L
+        const priceChange = (Math.random() - 0.5) * 0.1; // ±10% price change
+        exitPrice = (parseFloat(entryPrice) * (1 + priceChange)).toFixed(2);
+        
+        const pnlAmount = side === "LONG" 
+          ? (parseFloat(exitPrice) - parseFloat(entryPrice)) * parseFloat(quantity)
+          : (parseFloat(entryPrice) - parseFloat(exitPrice)) * parseFloat(quantity);
+        
+        pnl = pnlAmount.toFixed(2);
+        riskReward = (Math.random() * 5 + 0.5).toFixed(2);
+      }
+      
+      const fees = (parseFloat(orderValue) * 0.001).toFixed(2); // 0.1% fee
+      const initialMargin = (parseFloat(orderValue) / leverage).toFixed(2);
+      
+      const trade: Trade = {
+        id: `trade-${i + 1}`,
+        userId: "user-1",
+        portfolioId: "portfolio-live",
+        symbol,
+        side,
+        type: types[Math.floor(Math.random() * types.length)],
+        status: isOpen ? "OPEN" : "CLOSED",
+        orderValue,
+        entryPrice,
+        exitPrice,
+        quantity,
+        leverage,
+        pnl,
+        fees,
+        riskReward,
+        strategy,
+        journalTags: tradeTags,
+        notes: null,
+        initialMargin,
+        createdAt: new Date(Date.now() - (100 - i) * 24 * 60 * 60 * 1000), // Spread over 100 days
+        updatedAt: new Date(Date.now() - (100 - i) * 24 * 60 * 60 * 1000)
+      };
+      
       this.trades.set(trade.id, trade);
-    });
+    }
   }
 
   private seedEquityHistory() {
@@ -358,6 +288,23 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
+  async resetPaperPortfolio(userId: string): Promise<Portfolio> {
+    const paperPortfolio = Array.from(this.portfolios.values()).find(p => p.userId === userId && p.isPaper);
+    if (!paperPortfolio) throw new Error("Paper portfolio not found");
+    
+    const reset = await this.updatePortfolio(paperPortfolio.id, {
+      balance: "1000.00",
+      equity: "1000.00",
+      unrealizedPnl: "0"
+    });
+    
+    // Clear paper trades
+    const paperTrades = Array.from(this.trades.values()).filter(t => t.portfolioId === paperPortfolio.id);
+    paperTrades.forEach(trade => this.trades.delete(trade.id));
+    
+    return reset;
+  }
+
   // Trade methods
   async getTrade(id: string): Promise<Trade | undefined> {
     return this.trades.get(id);
@@ -380,7 +327,8 @@ export class MemStorage implements IStorage {
       strategy: trade.strategy ?? null,
       journalTags: trade.journalTags ?? [],
       notes: trade.notes ?? null,
-      leverage: trade.leverage ?? 1
+      leverage: trade.leverage ?? 1,
+      initialMargin: trade.initialMargin ?? "0"
     };
     this.trades.set(id, newTrade);
     return newTrade;
